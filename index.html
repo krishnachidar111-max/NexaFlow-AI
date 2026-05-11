@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NexaFlow AI — Multi-Agent Company Intelligence System</title>
+  <meta name="description" content="9 specialized AI agents collaborate like a real company to research, analyze, strategize, and deliver professional reports."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<canvas id="particleCanvas"></canvas>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-hex">⬡</span><span class="brand-name">NexaFlow</span><span class="brand-tag">AI</span></div>
+    <div class="nav-links">
+      <a href="#" class="active">Dashboard</a>
+      <a href="#agents-section">Agents</a>
+      <a href="#meeting-section">Meeting Room</a>
+    </div>
+    <span class="nav-status"><span class="live-dot"></span>System Online</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-chip"><span class="chip-dot"></span> Multi-Agent Intelligence · 9 Specialized Agents</div>
+    <h1 class="hero-title">Your Virtual <span class="grad">AI Company</span></h1>
+    <p class="hero-sub">Give one task — 9 AI agents collaborate like real company departments. They research, analyze, strategize, validate, and deliver a professional report.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-n" data-count="9">0</div><div class="hstat-l">AI Agents</div></div>
+      <div class="hstat"><div class="hstat-n" data-count="5">0</div><div class="hstat-l">QC Layers</div></div>
+      <div class="hstat"><div class="hstat-n" data-count="94">0</div><div class="hstat-l">% Avg Score</div></div>
+    </div>
+  </div>
+
+  <!-- TASK INPUT CARD -->
+  <div class="task-card" id="taskCard">
+    <div class="tc-glow"></div>
+    <div class="tc-head">
+      <span class="tc-emoji">🏢</span>
+      <div><div class="tc-title">Deploy Your Virtual Company</div><div class="tc-sub">Describe a task, problem, or business goal</div></div>
+    </div>
+    <textarea id="taskInput" class="tc-input" rows="3" placeholder="e.g. Launch an eco-friendly clothing brand targeting Gen Z…"></textarea>
+    <div class="tc-chips">
+      <span class="chip-label">Try:</span>
+      <button class="chip" onclick="setTask('Launch an eco-friendly clothing brand targeting Gen Z consumers')">🌿 Eco Clothing Brand</button>
+      <button class="chip" onclick="setTask('Build a student productivity app with AI-powered scheduling')">📚 Student App</button>
+      <button class="chip" onclick="setTask('Create a smart retail inventory system using IoT and ML')">🏪 Smart Retail</button>
+      <button class="chip" onclick="setTask('Plan an AI-powered civic complaint resolution platform')">🏛️ Civic AI Platform</button>
+    </div>
+    <button class="btn-exec" id="btnExecute" onclick="startPipeline()">
+      <span id="btnIcon">▶</span>
+      <span id="btnText">Execute Pipeline</span>
+      <div class="btn-shimmer"></div>
+    </button>
+  </div>
+</section>
+
+<!-- PIPELINE STATUS + AGENTS -->
+<section class="pipeline-section" id="pipelineSection">
+  <div class="status-bar">
+    <div class="sb-row">
+      <div class="sb-item"><span class="sb-label">Status</span><span class="sb-val" id="pStatus">Idle</span></div>
+      <div class="sb-item"><span class="sb-label">Agents</span><span class="sb-val" id="pAgents">0 / 9</span></div>
+      <div class="sb-item"><span class="sb-label">Elapsed</span><span class="sb-val" id="pTime">0.0s</span></div>
+      <div class="sb-item"><span class="sb-label">Quality</span><span class="sb-val" id="pQuality">—</span></div>
+      <span class="sb-pct" id="progressPct">0%</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progressFill"></div></div>
+  </div>
+
+  <div id="agents-section">
+    <div class="sec-label">🧠 Multi-Agent Workforce</div>
+    <div class="agents-grid" id="agentsGrid"></div>
+  </div>
+</section>
+
+<!-- MEETING ROOM -->
+<section class="meeting-section" id="meeting-section">
+  <div class="sec-label">👥 Live Meeting Room</div>
+  <div class="meeting-card">
+    <div class="meeting-hdr">
+      <h3>Agent Discussion Feed</h3>
+      <span class="live-tag">LIVE</span>
+    </div>
+    <div class="meeting-log" id="meetingLog">
+      <div class="meeting-empty">
+        <div class="me-icon">💬</div>
+        <div>Awaiting task assignment. The team is on standby.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REPORT MODAL -->
+<div class="report-overlay" id="reportOverlay" style="display:none;">
+  <div class="report-modal">
+    <div class="rm-header">
+      <div class="rm-left">
+        <div class="rm-icon">📄</div>
+        <div><div class="rm-title">Final Report</div><div class="rm-meta" id="reportMeta"></div></div>
+      </div>
+      <div class="rm-actions">
+        <button class="rm-btn" onclick="copyReport()">📋 Copy Report</button>
+        <button class="rm-btn" onclick="downloadReport()">⬇ Download .txt</button>
+        <button class="rm-btn accent" onclick="closeReport()">✕ Close</button>
+      </div>
+    </div>
+    <div class="rqb">
+      <span class="rqb-label">Quality Score</span>
+      <div class="rqb-track"><div class="rqb-fill" id="rqbFill"></div></div>
+      <span class="rqb-val" id="rqbVal">—</span>
+    </div>
+    <div class="report-body" id="reportBody"></div>
+    <div class="rm-feedback">
+      <span>Was this helpful?</span>
+      <button class="fb-btn" onclick="giveFeedback(true, this)">👍 Yes</button>
+      <button class="fb-btn" onclick="giveFeedback(false, this)">👎 No</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="brand"><span class="brand-hex">⬡</span><span class="brand-name">NexaFlow</span><span class="brand-tag">AI</span></div>
+  <div class="footer-text">Multi-Agent Company Intelligence System · Built for Hackathons & Production</div>
+  <div class="footer-copy">© 2026 NexaFlow AI · No backend required</div>
+</footer>
+
+<script src="agents.js"></script>
+<script src="pipeline.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
